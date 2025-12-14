@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Analysis | ML Research</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2E86AB;
+            --primary-dark: #1c6a8a;
+            --secondary: #A23B72;
+            --accent: #F18F01;
+            --danger: #C73E1D;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: #f5f9fc;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 8px 0;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        nav a:hover {
+            color: var(--primary);
+        }
+        
+        nav a.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(46, 134, 171, 0.9) 0%, rgba(162, 59, 114, 0.85) 100%), url("C:\Users\arpit\OneDrive\Desktop\Gemini_Generated_Image_48wuyy48wuyy48wu.png");
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 12px 30px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .btn:hover {
+            background-color: #e08501;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        /* Main Content */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        section {
+            margin-bottom: 60px;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .section-header h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .section-header p {
+            color: var(--gray);
+            max-width: 700px;
+            margin: 20px auto 0;
+        }
+        
+        /* Cards */
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .card-icon {
+            background-color: rgba(46, 134, 171, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        /* Dataset Info */
+        .dataset-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 25px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--gray);
+        }
+        
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+        
+        .algorithms-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .algorithm-card {
+            text-align: center;
+            padding: 25px;
+        }
+        
+        .algorithm-rank {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-weight: 700;
+        }
+        
+        .algorithm-name {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .algorithm-accuracy {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--secondary);
+        }
+        
+        /* Feature Importance */
+        .feature-list {
+            list-style: none;
+        }
+        
+        .feature-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: var(--light);
+            margin-bottom: 10px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .feature-name {
+            font-weight: 500;
+        }
+        
+        .feature-importance {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        /* Patient Profiles */
+        .profiles-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .profile-card {
+            padding: 25px;
+        }
+        
+        .profile-type {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .profile-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--light-gray);
+        }
+        
+        /* Summary Section */
+        .summary-points {
+            list-style: none;
+        }
+        
+        .summary-points li {
+            background-color: white;
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .summary-points i {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 60px 20px 30px;
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: white;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+            }
+            
+            .mobile-menu {
+                display: none;
+                width: 100%;
+            }
+            
+            .mobile-menu.active {
+                display: block;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Diabetes Analysis</span>
+            </div>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav class="mobile-menu" id="mobileMenu">
+                <ul>
+                    <li><a href="#home" class="active">Home</a></li>
+                    <li><a href="#dataset">Dataset</a></li>
+                    <li><a href="#analysis">ML Analysis</a></li>
+                    <li><a href="#results">Results</a></li>
+                    <li><a href="#profiles">Patient Profiles</a></li>
+                    <li><a href="#summary">Summary</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Diabetes Dataset Analysis</h1>
+            <p>Comprehensive machine learning analysis of diabetes types using Random Forest, Logistic Regression, SVM, and KNN algorithms</p>
+            <a href="#analysis" class="btn">View Analysis Results</a>
+            <a href="#dataset" class="btn btn-primary">Explore Dataset</a>
+        </div>
+    </section>
+
+    <main>
+        <!-- Dataset Information -->
+        <section id="dataset">
+            <div class="section-header">
+                <h2>Dataset Overview</h2>
+                <p>The diabetes dataset contains comprehensive medical records used for diabetes type classification and analysis.</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="card-title">Dataset Statistics</h3>
+                </div>
+                
+                <div class="dataset-info">
+                    <div class="stat-card card">
+                        <div class="stat-number" id="recordsCount">70000</div>
+                        <div class="stat-label">Total Records</div>
+                    </div>
+                    
+                    <div class="stat-card card">
+                        <div class="stat-number" id="featuresCount">34</div>
+                        <div class="stat-label">Features</div>
+                    </div>
+                    
+                    <div class="stat-card card">
+                        <div class="stat-number" id="stat_number">13</div>
+                        <div class="stat-label">Diabetes Types</div>
+                    </div>
+                    
+                    <div class="stat-card card">
+                        <div class="stat-number" id="testSize"></div>
+                        <div class="stat-label">Test Samples</div>
+                    </div>
+                </div>
+                
+                <p>The dataset includes key features such as Age, BMI, Blood Glucose Levels, Insulin Levels, Blood Pressure, Cholesterol Levels, Genetic Markers, Autoantibodies, Family History, and Waist Circumference.</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="card-title">Diabetes Type Distribution</h3>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="diabetesDistributionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ML Analysis -->
+        <section id="analysis">
+            <div class="section-header">
+                <h2>Machine Learning Analysis</h2>
+                <p>Comparison of four classification algorithms on the diabetes dataset</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="card-title">Algorithm Performance</h3>
+                </div>
+                
+                <p>We trained and evaluated four different machine learning algorithms to classify diabetes types. The models were trained on 80% of the data and tested on the remaining 20%.</p>
+                
+                <div class="algorithms-comparison">
+                    <div class="algorithm-card card">
+                        <div class="algorithm-rank">1</div>
+                        <h4 class="algorithm-name">Random Forest</h4>
+                        <div class="algorithm-accuracy">82.5%</div>
+                        <p>Training Time: 0.36s</p>
+                        <p>Best performing algorithm for complex medical data</p>
+                    </div>
+                    
+                    <div class="algorithm-card card">
+                        <div class="algorithm-rank">2</div>
+                        <h4 class="algorithm-name">Logistic Regression</h4>
+                        <div class="algorithm-accuracy">61.5%</div>
+                        <p>Training Time: 0.69s</p>
+                        <p>Fast and interpretable linear model</p>
+                    </div>
+                    
+                    <div class="algorithm-card card">
+                        <div class="algorithm-rank">3</div>
+                        <h4 class="algorithm-name">K-Nearest Neighbors</h4>
+                        <div class="algorithm-accuracy">70.9%</div>
+                        <p>Training Time: 1.13s</p>
+                        <p>Instance-based learning algorithm</p>
+                    </div>
+                    
+                    <div class="algorithm-card card">
+                        <div class="algorithm-rank">4</div>
+                        <h4 class="algorithm-name">Linear SVM</h4>
+                        <div class="algorithm-accuracy">61%</div>
+                        <p>Training Time: 0.63s</p>
+                        <p>Maximum margin classifier</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="height: 300px; margin-top: 40px;">
+                    <canvas id="algorithmChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section id="results">
+            <div class="section-header">
+                <h2>Detailed Results</h2>
+                <p>Feature importance and classification metrics for the best performing algorithm</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3 class="card-title">Feature Importance</h3>
+                </div>
+                
+                <p>Random Forest algorithm identified the following features as most important for diabetes type classification:</p>
+                
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <span class="feature-name">Blood Glucose Levels</span>
+                        <span class="feature-importance">0.2397</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Genetic Markers</span>
+                        <span class="feature-importance">0.0001</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Insulin Levels</span>
+                        <span class="feature-importance">0.0869</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Age</span>
+                        <span class="feature-importance">0.2158</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Autoantibodies</span>
+                        <span class="feature-importance">0.0001</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">BMI</span>
+                        <span class="feature-importance">0.0986</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Family History</span>
+                        <span class="feature-importance">0.0000</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Blood Pressure</span>
+                        <span class="feature-importance">0.1670</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Cholesterol Levels</span>
+                        <span class="feature-importance">0.1001</span>
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-name">Waist Circumference</span>
+                        <span class="feature-importance">0.0917</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Patient Profiles -->
+        <section id="profiles">
+            <div class="section-header">
+                <h2>Patient Profiles</h2>
+                <p>Average characteristics for top 3 diabetes types in the dataset</p>
+            </div>
+            
+            <div class="profiles-container">
+                <div class="profile-card card">
+                    <h4 class="profile-type">MODY</h4>
+                    <div class="profile-stat">
+                        <span>Average Age</span>
+                        <span>20.3 years</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Average BMI</span>
+                        <span>23.6</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Blood Glucose</span>
+                        <span>109.5 mg/dL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Insulin Levels</span>
+                        <span>19.5 μU/mL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Genetic Markers</span>
+                        <span>51.0% Positive</span>
+                    </div>
+                </div>
+                
+                <div class="profile-card card">
+                    <h4 class="profile-type">Secondary Diabetes</h4>
+                    <div class="profile-stat">
+                        <span>Average Age</span>
+                        <span>58.8 years</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Average BMI</span>
+                        <span>27.8</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Blood Glucose</span>
+                        <span>202.2 mg/dL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Insulin Levels</span>
+                        <span>30.0 μU/mL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Genetic Markers</span>
+                        <span>51.0% Positive</span>
+                    </div>
+                </div>
+                
+                <div class="profile-card card">
+                    <h4 class="profile-type">Cystic Fibrosis-Related Diabetes</h4>
+                    <div class="profile-stat">
+                        <span>Average Age</span>
+                        <span>24.5 years</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Average BMI</span>
+                        <span>25.9</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Blood Glucose</span>
+                        <span>139.1 mg/dL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Insulin Levels</span>
+                        <span>24.7 μU/mL</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span>Genetic Markers</span>
+                        <span>60.0% Negative</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section id="summary">
+            <div class="section-header">
+                <h2>Summary & Insights</h2>
+                <p>Key findings from the diabetes analysis project</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3 class="card-title">Key Findings</h3>
+                </div>
+                
+                <ul class="summary-points">
+                    <li>
+                        <i class="fas fa-chart-line"></i>
+                        <div>
+                            <strong>Best Performing Algorithm:</strong> Random Forest achieved the highest accuracy (82.5%) for diabetes type classification.
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-vial"></i>
+                        <div>
+                            <strong>Most Important Feature:</strong> Blood Glucose Levels is the most correlated feature with diabetes type.
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-dna"></i>
+                        <div>
+                            <strong>Genetic Factors:</strong> Important predictive features include genetic markers and lab values
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-balance-scale"></i>
+                        <div>
+                            <strong>Dataset Balance:</strong> The dataset is well-balanced across different diabetes types with representative samples.
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-user-friends"></i>
+                        <div>
+                            <strong>Patient Profiles:</strong> Clear differentiation between diabetes types based on age, BMI, and lab values.
+                        </div>
+                    </li>
+                </ul>
+                
+                <div style="margin-top: 30px; padding: 20px; background-color: rgba(46, 134, 171, 0.05); border-radius: var(--border-radius);">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Conclusion</h4>
+                    <p>This analysis demonstrates that machine learning can effectively classify diabetes types using clinical and genetic features. Random Forest emerged as the best algorithm, achieving 82.5% accuracy. The feature importance analysis provides clinically relevant insights that can guide diabetes screening and management strategies.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>Diabetes Analysis</h3>
+                <p>A comprehensive machine learning analysis of diabetes types using clinical and genetic data.</p>
+                <div style="margin-top: 20px; display: flex; gap: 15px;">
+                    <a href="https://github.com/ArpitCodeNinja" style="color: white; font-size: 1.2rem;"><i class="fab fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/arpit21/" style="color: white; font-size: 1.2rem;"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#dataset">Dataset Overview</a></li>
+                    <li><a href="#analysis">ML Analysis</a></li>
+                    <li><a href="#results">Results</a></li>
+                    <li><a href="#profiles">Patient Profiles</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Algorithms</h3>
+                <ul class="footer-links">
+                    <li><a href="#analysis">Random Forest</a></li>
+                    <li><a href="#analysis">Logistic Regression</a></li>
+                    <li><a href="#analysis">K-Nearest Neighbors</a></li>
+                    <li><a href="#analysis">Linear SVM</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Contact</h3>
+                <ul class="footer-links">
+                    <li><i class="fas fa-envelope"></i> arpitsaxena856@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Data Research Center</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2025 PREDICTIVE ANALYTICS Project. All rights reserved. | Based on Python ML analysis of diabetes dataset</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('active');
+            this.innerHTML = mobileMenu.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetSection.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                
+                // Update active link
+                document.querySelectorAll('nav a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Close mobile menu if open
+                const mobileMenu = document.getElementById('mobileMenu');
+                if (mobileMenu.classList.contains('active')) {
+                    mobileMenu.classList.remove('active');
+                    document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            });
+        });
+        
+        // Initialize charts when page loads
+        window.onload = function() {
+            // Diabetes Distribution Chart
+            const distributionCtx = document.getElementById('diabetesDistributionChart').getContext('2d');
+            new Chart(distributionCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['MODY', 'Secondary Diabetes', 'CFRD', 'Type 1 Diabetes', 'NDM', 'Wolcott-Rallison Syndrome', 'Type 2 Diabetes', 'Prediabetic', 'Gestational Diabetes'
+                        ,'Pancreatogenic Diabetes','Wolfram Syndrome', 'Steroid-Induced Diabetes','LADA'
+                    ],
+                    datasets: [{
+                        data: [7.9,7.8,7.8,7.8,7.7,7.7,7.7,7.7,7.6,7.6,7.6,7.5,7.5],
+                        backgroundColor: [
+                            '#2E86AB',
+                            '#A23B72',
+                            '#F18F01',
+                            '#C73E1D',
+                            '#3A86FF',
+                            '#8338EC',
+                            '#FF006E',
+                            '#06D6A0',
+                            '#118AB2',
+                            '#EF476F',
+                            '#FFD166',
+                            '#073B4C',
+                            '#8AC926'
+                        ],
+                        borderWidth: 2,
+                        borderColor: 'white'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}% of dataset`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Algorithm Comparison Chart
+            const algorithmCtx = document.getElementById('algorithmChart').getContext('2d');
+            new Chart(algorithmCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Random Forest', 'Logistic Regression', 'K-Nearest Neighbors', 'Linear SVM'],
+                    datasets: [{
+                        label: 'Accuracy (%)',
+                        data: [82.5, 61.5,70.9 ,61 ],
+                        backgroundColor: [
+                            'rgba(46, 134, 171, 0.8)',
+                            'rgba(162, 59, 114, 0.8)',
+                            'rgba(241, 143, 1, 0.8)',
+                            'rgba(199, 62, 29, 0.8)'
+                        ],
+                        borderColor: [
+                            '#2E86AB',
+                            '#A23B72',
+                            '#F18F01',
+                            '#C73E1D'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Accuracy: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Update stats with animation
+            function animateCounter(elementId, targetValue, duration = 2000) {
+                const element = document.getElementById(elementId);
+                const startValue = 0;
+                const increment = targetValue / (duration / 16);
+                let currentValue = startValue;
+                
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= targetValue) {
+                        element.textContent = targetValue;
+                        clearInterval(timer);
+                    } else {
+                        element.textContent = Math.floor(currentValue);
+                    }
+                }, 16);
+            }
+            
+            // Animate the stats
+            setTimeout(() => {
+                animateCounter('recordsCount', 70000);
+                animateCounter('featuresCount', 34);
+                animateCounter('stat_number', 13);
+                animateCounter('testSize', 14000);
+            }, 500);
+        };
+    </script>
+</body>
+</html>
